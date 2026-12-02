@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 350" role="img" aria-labelledby="title description">
+  <title id="title">Small and large measurement variance</title>
+  <desc id="description">Sensor A measurements cluster tightly around ten meters while Sensor B measurements spread from seven to thirteen meters.</desc>
+  <defs>
+    <style>
+      .text { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #172033; }
+      .muted { fill: #5f6878; }
+      .point { transform-box: fill-box; transform-origin: center; animation: pop 3s ease-in-out infinite; }
+      .d2 { animation-delay: .2s; } .d3 { animation-delay: .4s; }
+      .d4 { animation-delay: .6s; } .d5 { animation-delay: .8s; }
+      @keyframes pop { 0%, 70%, 100% { transform: scale(1); } 82% { transform: scale(1.45); } }
+      @media (prefers-reduced-motion: reduce) { .point { animation: none; } }
+    </style>
+  </defs>
+  <rect x="1" y="1" width="958" height="348" rx="18" fill="#ffffff" stroke="#d7dee8" stroke-width="2"/>
+  <text class="text" x="36" y="48" font-size="28" font-weight="700">Same average, different variance</text>
+  <text class="text muted" x="36" y="79" font-size="18">Both sensors average 10 m. Their spread tells us how precise they are.</text>
+
+  <g aria-label="Sensor A with small variance">
+    <text class="text" x="44" y="137" font-size="19" font-weight="700">Sensor A</text>
+    <text class="text muted" x="44" y="161" font-size="16">Small variance</text>
+    <path d="M218 145H890" stroke="#94a3b8" stroke-width="3"/>
+    <path d="M554 124V166" stroke="#2f9d5b" stroke-width="3"/>
+    <circle class="point" cx="532" cy="145" r="9" fill="#3478d4"/>
+    <circle class="point d2" cx="543" cy="145" r="9" fill="#3478d4"/>
+    <circle class="point d3" cx="554" cy="145" r="9" fill="#3478d4"/>
+    <circle class="point d4" cx="565" cy="145" r="9" fill="#3478d4"/>
+    <circle class="point d5" cx="576" cy="145" r="9" fill="#3478d4"/>
+  </g>
+
+  <g aria-label="Sensor B with large variance">
+    <text class="text" x="44" y="244" font-size="19" font-weight="700">Sensor B</text>
+    <text class="text muted" x="44" y="268" font-size="16">Large variance</text>
+    <path d="M218 252H890" stroke="#94a3b8" stroke-width="3"/>
+    <path d="M554 231V273" stroke="#2f9d5b" stroke-width="3"/>
+    <circle class="point" cx="218" cy="252" r="9" fill="#d89516"/>
+    <circle class="point d2" cx="330" cy="252" r="9" fill="#d89516"/>
+    <circle class="point d3" cx="554" cy="252" r="9" fill="#d89516"/>
+    <circle class="point d4" cx="778" cy="252" r="9" fill="#d89516"/>
+    <circle class="point d5" cx="890" cy="252" r="9" fill="#d89516"/>
+  </g>
+
+  <g class="text muted" font-size="15" text-anchor="middle">
+    <text x="218" y="321">7</text><text x="330" y="321">8</text>
+    <text x="442" y="321">9</text><text x="554" y="321">10</text>
+    <text x="666" y="321">11</text><text x="778" y="321">12</text>
+    <text x="890" y="321">13 m</text>
+  </g>
+</svg>

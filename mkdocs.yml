@@ -1,0 +1,47 @@
+site_name: Kalman Filter from Zero to Hero
+site_description: Learn Kalman filtering through eight practical tracking problems.
+theme:
+  name: material
+  icon:
+    logo: material/chart-bell-curve
+  features:
+    - content.code.copy
+extra_javascript:
+  - javascripts/quiz.js
+  - javascripts/variance-demo.js
+  - javascripts/mermaid.mjs
+  - javascripts/mathjax.js
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
+extra_css:
+  - stylesheets/quiz.css
+  - stylesheets/variance-demo.css
+  - stylesheets/mermaid.css
+  - stylesheets/course.css
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.snippets:
+      base_path:
+        - .
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+nav:
+  - Home: index.md
+  - Roadmap: roadmap.md
+  - Syllabus: syllabus.md
+  - "Lesson 1: Stationary object":
+      - Overview: modules/01-stationary-object/index.md
+      - "Deep dive: P, R, and Q": modules/01-stationary-object/understanding-p-r-q.md
+      - "Lab: Real temperature sensor": modules/01-stationary-object/practical-sensor-design.md
+  - "Lesson 2: Moving ball in 1D": modules/02-moving-ball-1d/index.md
+  - "Lesson 3: Position and velocity": modules/03-position-and-velocity/index.md
+  - "Lesson 4: Ball in 2D": modules/04-ball-2d/index.md
+  - "Lesson 5: Missing measurements": modules/05-missing-measurements/index.md
+  - "Lesson 6: Camera bounding box": modules/06-camera-bounding-box/index.md
+  - "Lesson 7: Multiple sensors": modules/07-sensor-fusion/index.md
+  - "Lesson 8: Nonlinear motion": modules/08-extended-kalman-filter/index.md

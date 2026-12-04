@@ -38,10 +38,10 @@ nav:
       - Overview: modules/01-stationary-object/index.md
       - "Deep dive: P, R, and Q": modules/01-stationary-object/understanding-p-r-q.md
       - "Lab: Real temperature sensor": modules/01-stationary-object/practical-sensor-design.md
-  - "Lesson 2: Moving ball in 1D": modules/02-moving-ball-1d/index.md
-  - "Lesson 3: Position and velocity": modules/03-position-and-velocity/index.md
-  - "Lesson 4: Ball in 2D": modules/04-ball-2d/index.md
-  - "Lesson 5: Missing measurements": modules/05-missing-measurements/index.md
-  - "Lesson 6: Camera bounding box": modules/06-camera-bounding-box/index.md
-  - "Lesson 7: Multiple sensors": modules/07-sensor-fusion/index.md
-  - "Lesson 8: Nonlinear motion": modules/08-extended-kalman-filter/index.md
+  - "Todo: Lesson 2: Moving ball in 1D": modules/02-moving-ball-1d/index.md
+  - "Todo: Lesson 3: Position and velocity": modules/03-position-and-velocity/index.md
+  - "Todo: Lesson 4: Ball in 2D": modules/04-ball-2d/index.md
+  - "Todo: Lesson 5: Missing measurements": modules/05-missing-measurements/index.md
+  - "Todo: Lesson 6: Camera bounding box": modules/06-camera-bounding-box/index.md
+  - "Todo: Lesson 7: Multiple sensors": modules/07-sensor-fusion/index.md
+  - "Todo: Lesson 8: Nonlinear motion": modules/08-extended-kalman-filter/index.md

@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 480" role="img" aria-labelledby="title description">
+  <title id="title">The Kalman filter loop</title>
+  <desc id="description">The current estimate is predicted, compared with a sensor measurement according to uncertainty, corrected, and reused as the estimate for the next cycle.</desc>
+  <defs>
+    <marker id="arrow-blue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#3466c2"/>
+    </marker>
+    <marker id="arrow-gray" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#64748b"/>
+    </marker>
+    <style>
+      .text { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #172033; }
+      .muted { fill: #526075; }
+      .step { font-size: 14px; font-weight: 700; letter-spacing: 1px; }
+      .heading { font-size: 18px; font-weight: 700; }
+      .detail { font-size: 14px; }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="478" rx="20" fill="#ffffff" stroke="#d7dee8" stroke-width="2"/>
+  <text class="text" x="40" y="50" font-size="30" font-weight="700">The Kalman loop</text>
+  <text class="text muted" x="40" y="82" font-size="19">Repeat predict → read sensor → compare → correct for every measurement.</text>
+
+  <g aria-label="Current estimate">
+    <rect x="40" y="130" width="190" height="142" rx="18" fill="#f0ecff" stroke="#7456c8" stroke-width="3"/>
+    <circle cx="70" cy="160" r="18" fill="#7456c8"/>
+    <text x="70" y="166" fill="#ffffff" font-family="system-ui, sans-serif" font-size="16" font-weight="700" text-anchor="middle">1</text>
+    <text class="text step" x="98" y="165" fill="#5b43a6">START</text>
+    <text class="text heading" x="60" y="205">Current estimate</text>
+    <text class="text detail muted" x="60" y="235">Best value x</text>
+    <text class="text detail muted" x="60" y="258">Uncertainty P</text>
+  </g>
+
+  <g aria-label="Prediction">
+    <rect x="270" y="130" width="190" height="142" rx="18" fill="#eaf3ff" stroke="#3478d4" stroke-width="3"/>
+    <circle cx="300" cy="160" r="18" fill="#3478d4"/>
+    <text x="300" y="166" fill="#ffffff" font-family="system-ui, sans-serif" font-size="16" font-weight="700" text-anchor="middle">2</text>
+    <text class="text step" x="328" y="165" fill="#245fae">PREDICT</text>
+    <text class="text heading" x="290" y="205">Use the model</text>
+    <text class="text detail muted" x="290" y="235">Expected value xₚ</text>
+    <text class="text detail muted" x="290" y="258">Predicted uncertainty Pₚ</text>
+  </g>
+
+  <g aria-label="Comparison">
+    <rect x="500" y="130" width="190" height="142" rx="18" fill="#fff6df" stroke="#d89516" stroke-width="3"/>
+    <circle cx="530" cy="160" r="18" fill="#d89516"/>
+    <text x="530" y="166" fill="#ffffff" font-family="system-ui, sans-serif" font-size="16" font-weight="700" text-anchor="middle">4</text>
+    <text class="text step" x="558" y="165" fill="#a56809">COMPARE</text>
+    <text class="text heading" x="520" y="205">Balance trust</text>
+    <text class="text detail muted" x="520" y="235">Prediction vs sensor</text>
+    <text class="text detail muted" x="520" y="258">Calculate gain K</text>
+  </g>
+
+  <g aria-label="Correction">
+    <rect x="730" y="130" width="190" height="142" rx="18" fill="#e8f8ee" stroke="#35a864" stroke-width="3"/>
+    <circle cx="760" cy="160" r="18" fill="#35a864"/>
+    <text x="760" y="166" fill="#ffffff" font-family="system-ui, sans-serif" font-size="16" font-weight="700" text-anchor="middle">5</text>
+    <text class="text step" x="788" y="165" fill="#238048">CORRECT</text>
+    <text class="text heading" x="750" y="205">Update estimate</text>
+    <text class="text detail muted" x="750" y="235">Corrected value x</text>
+    <text class="text detail muted" x="750" y="258">Reduced uncertainty P</text>
+  </g>
+
+  <path d="M230 201H258" fill="none" stroke="#3466c2" stroke-width="4" marker-end="url(#arrow-blue)"/>
+  <path d="M460 201H488" fill="none" stroke="#3466c2" stroke-width="4" marker-end="url(#arrow-blue)"/>
+  <path d="M690 201H718" fill="none" stroke="#3466c2" stroke-width="4" marker-end="url(#arrow-blue)"/>
+
+  <g aria-label="Sensor measurement">
+    <rect x="487" y="323" width="216" height="78" rx="16" fill="#fffaf0" stroke="#d89516" stroke-width="2"/>
+    <circle cx="522" cy="362" r="18" fill="#f5b942"/>
+    <text x="522" y="368" fill="#684606" font-family="system-ui, sans-serif" font-size="16" font-weight="700" text-anchor="middle">3</text>
+    <text class="text step" x="552" y="351" fill="#a56809">READ SENSOR</text>
+    <text class="text" x="552" y="374" font-size="17" font-weight="700">Value z, uncertainty R</text>
+  </g>
+  <path d="M595 323V284" fill="none" stroke="#d89516" stroke-width="4" marker-end="url(#arrow-gray)"/>
+
+  <path d="M825 272V433H135V284" fill="none" stroke="#64748b" stroke-width="3" stroke-dasharray="9 7" marker-end="url(#arrow-gray)"/>
+  <rect x="359" y="413" width="242" height="39" rx="19" fill="#ffffff" stroke="#cbd5e1"/>
+  <text class="text muted" x="480" y="439" font-size="17" font-weight="600" text-anchor="middle">Use the result in the next cycle</text>
+</svg>

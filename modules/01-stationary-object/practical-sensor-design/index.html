@@ -1,0 +1,1890 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Learn Kalman filtering through eight practical tracking problems.">
+      
+      
+      
+      
+        <link rel="prev" href="../understanding-p-r-q/">
+      
+      
+        <link rel="next" href="../../02-moving-ball-1d/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Lab: Real temperature sensor - Kalman Filter from Zero to Hero</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/quiz.css">
+    
+      <link rel="stylesheet" href="../../../stylesheets/variance-demo.css">
+    
+      <link rel="stylesheet" href="../../../stylesheets/mermaid.css">
+    
+      <link rel="stylesheet" href="../../../stylesheets/course.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#practical-design-with-a-real-temperature-sensor" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="Kalman Filter from Zero to Hero" class="md-header__button md-logo" aria-label="Kalman Filter from Zero to Hero" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.96 11.31C10.82 8.1 11.5 6 13 6s2.18 2.1 3.04 5.31C17 14.92 18.1 19 22 19v-2c-2.2 0-3-2.46-4.03-6.2C17.08 7.46 16.15 4 13 4s-4.08 3.46-4.97 6.8C7.03 14.54 6.2 17 4 17V2H2v20h20v-2H4v-1c3.9 0 5-4.08 5.96-7.69"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Kalman Filter from Zero to Hero
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Lab: Real temperature sensor
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Kalman Filter from Zero to Hero" class="md-nav__button md-logo" aria-label="Kalman Filter from Zero to Hero" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.96 11.31C10.82 8.1 11.5 6 13 6s2.18 2.1 3.04 5.31C17 14.92 18.1 19 22 19v-2c-2.2 0-3-2.46-4.03-6.2C17.08 7.46 16.15 4 13 4s-4.08 3.46-4.97 6.8C7.03 14.54 6.2 17 4 17V2H2v20h20v-2H4v-1c3.9 0 5-4.08 5.96-7.69"/></svg>
+
+    </a>
+    Kalman Filter from Zero to Hero
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../syllabus/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Syllabus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lesson 1: Stationary object
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Lesson 1: Stationary object
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../understanding-p-r-q/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deep dive: P, R, and Q
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab: Real temperature sensor
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab: Real temperature sensor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#by-the-end-you-will-be-able-to" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        By the end, you will be able to
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hardware-pipeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hardware pipeline
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#engineering-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Engineering workflow
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Engineering workflow">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#state-and-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        State and models
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stream-readings-from-the-esp32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stream readings from the ESP32
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#measure-r-from-stable-sensor-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Measure R from stable sensor data
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#choose-q-from-the-physical-process" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choose Q from the physical process
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#first-filter-update" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        First filter update
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#run-the-complete-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run the complete filter
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Run the complete filter">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#verify-without-hardware" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify without hardware
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#record-real-hardware" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Record real hardware
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#validate-with-recorded-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validate with recorded evidence
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#read-sensor-specifications-carefully" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Read sensor specifications carefully
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Read sensor specifications carefully">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#accuracy-and-noise-are-different" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Accuracy and noise are different
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-moving-ball-1d/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Todo: Lesson 2: Moving ball in 1D
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-position-and-velocity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Todo: Lesson 3: Position and velocity
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-ball-2d/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Todo: Lesson 4: Ball in 2D
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-missing-measurements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Todo: Lesson 5: Missing measurements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../06-camera-bounding-box/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Todo: Lesson 6: Camera bounding box
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../07-sensor-fusion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Todo: Lesson 7: Multiple sensors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../08-extended-kalman-filter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Todo: Lesson 8: Nonlinear motion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#by-the-end-you-will-be-able-to" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        By the end, you will be able to
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#hardware-pipeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Hardware pipeline
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#engineering-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Engineering workflow
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Engineering workflow">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#state-and-models" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        State and models
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stream-readings-from-the-esp32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stream readings from the ESP32
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#measure-r-from-stable-sensor-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Measure R from stable sensor data
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#choose-q-from-the-physical-process" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Choose Q from the physical process
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#first-filter-update" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        First filter update
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#run-the-complete-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run the complete filter
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Run the complete filter">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#verify-without-hardware" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Verify without hardware
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#record-real-hardware" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Record real hardware
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#validate-with-recorded-evidence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Validate with recorded evidence
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#read-sensor-specifications-carefully" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Read sensor specifications carefully
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Read sensor specifications carefully">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#accuracy-and-noise-are-different" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Accuracy and noise are different
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Summary
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="practical-design-with-a-real-temperature-sensor">Practical design with a real temperature sensor</h1>
+<h2 id="by-the-end-you-will-be-able-to">By the end, you will be able to</h2>
+<ul>
+<li>Build a <strong><a href="#hardware-pipeline">real sensor pipeline</a></strong> from a DS18B20 to a scalar Kalman filter.</li>
+<li><strong><a href="#measure-r-from-stable-sensor-data">Measure R</a></strong> from stable hardware samples.</li>
+<li>Select and tune <strong><a href="#choose-q-from-the-physical-process">process uncertainty Q</a></strong> from expected temperature changes.</li>
+<li><strong><a href="#validate-with-recorded-evidence">Validate the filter</a></strong> using saved readings, estimates, gains, variance, and plots.</li>
+</ul>
+<p>This lab turns the stationary-object equations into an end-to-end sensor design.
+An ESP32 reads a DS18B20 temperature sensor and streams CSV rows over USB.
+Ubuntu records the readings, estimates measurement variance, runs the filter,
+and saves evidence for tuning.</p>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Design value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sampling rate</td>
+<td>1 Hz</td>
+</tr>
+<tr>
+<td>State</td>
+<td>Temperature in °C</td>
+</tr>
+<tr>
+<td>Sensor</td>
+<td>DS18B20 on an ESP32</td>
+</tr>
+<tr>
+<td>Process model</td>
+<td>Slowly changing temperature</td>
+</tr>
+<tr>
+<td>Measurement model</td>
+<td>Sensor reads temperature directly</td>
+</tr>
+<tr>
+<td>Objective</td>
+<td>Reduce random noise without hiding real temperature changes</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="hardware-pipeline">Hardware pipeline</h2>
+<p><img alt="A real temperature sensor pipeline from environment through DS18B20, ESP32, USB calibration, and Kalman filtering" src="../images/real-sensor-pipeline.svg" /></p>
+<p>The workflow separates responsibilities. The ESP32 produces timestamped raw
+measurements. The desktop program records those measurements, estimates <span class="arithmatex">\(R\)</span>
+from a stable interval, applies the filter, and saves results for inspection.</p>
+<table>
+<thead>
+<tr>
+<th>DS18B20 connection</th>
+<th>ESP32 connection</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VDD</td>
+<td>3.3 V</td>
+</tr>
+<tr>
+<td>GND</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>DQ data</td>
+<td>GPIO 4</td>
+</tr>
+<tr>
+<td>Pull-up resistor</td>
+<td>4.7 kΩ between DQ and 3.3 V</td>
+</tr>
+</tbody>
+</table>
+<p>Power off the board before changing the wiring. Keep the sensor away from the
+ESP32 voltage regulator, direct sunlight, moving air, and other heat sources
+during calibration.</p>
+<hr />
+<h2 id="engineering-workflow">Engineering workflow</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Step</th>
+<th>Task</th>
+<th>Evidence produced</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td>Define the state</td>
+<td>Temperature <span class="arithmatex">\(x\)</span> in °C</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td>Define the process model</td>
+<td>Random-walk prediction</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td>Define the measurement model</td>
+<td>Direct temperature measurement</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td>Characterize the stable sensor</td>
+<td>Measured <span class="arithmatex">\(R\)</span></td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td>Characterize expected process changes</td>
+<td>Initial <span class="arithmatex">\(Q\)</span></td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td>Initialize the filter</td>
+<td><span class="arithmatex">\(x_0\)</span> and <span class="arithmatex">\(P_0\)</span></td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td>Record and filter</td>
+<td>CSV rows and plot</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td>Validate and tune</td>
+<td>Noise reduction and response time</td>
+</tr>
+<tr>
+<td style="text-align: right;">9</td>
+<td>Deploy</td>
+<td>Fixed configuration with recorded rationale</td>
+</tr>
+</tbody>
+</table>
+<h3 id="state-and-models">State and models</h3>
+<p>The state is temperature, <span class="arithmatex">\(x=T\)</span>. A slowly changing environment can use a
+scalar random-walk process model:</p>
+<div class="arithmatex">\[
+x_k=x_{k-1}+w_k
+\]</div>
+<p>The sensor measures temperature directly:</p>
+<div class="arithmatex">\[
+z_k=x_k+v_k
+\]</div>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Meaning</th>
+<th>Unit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(x\)</span></td>
+<td>Estimated temperature</td>
+<td>°C</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(z\)</span></td>
+<td>Measured temperature</td>
+<td>°C</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(P\)</span></td>
+<td>Estimate uncertainty</td>
+<td>°C²</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(Q\)</span></td>
+<td>Process uncertainty per sample</td>
+<td>°C²</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(R\)</span></td>
+<td>Measurement uncertainty</td>
+<td>°C²</td>
+</tr>
+</tbody>
+</table>
+<p>The basic model assumes that process noise <span class="arithmatex">\(w_k\)</span> and measurement noise
+<span class="arithmatex">\(v_k\)</span> are zero-mean and independent.</p>
+<div class="quiz" data-answer="temperature" data-explanation="This scalar filter stores one state value, the estimated temperature.">
+  <p>What is the state in this design?</p>
+  <label><input type="radio" name="sensor-state" value="temperature"> Temperature</label>
+  <label><input type="radio" name="sensor-state" value="noise"> Sensor noise</label>
+  <label><input type="radio" name="sensor-state" value="time"> Sampling time</label>
+  <button class="quiz-check" type="button">Check answer</button>
+  <p class="quiz-result" aria-live="polite"></p>
+</div>
+
+<hr />
+<h2 id="stream-readings-from-the-esp32">Stream readings from the ESP32</h2>
+<p>Install MicroPython on the ESP32, copy
+<code>examples/01-stationary-object/real-temperature-sensor/esp32_ds18b20.py</code> to the
+board as <code>main.py</code>, and reset it. The program prints one CSV row per second.</p>
+<details class="example">
+<summary>View the ESP32 MicroPython program</summary>
+<div class="highlight"><pre><span></span><code><span class="sd">"""Stream DS18B20 temperature readings as CSV from an ESP32 running MicroPython."""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">ds18x20</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">onewire</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">machine</span><span class="w"> </span><span class="kn">import</span> <span class="n">Pin</span>
+
+<span class="n">DATA_PIN</span> <span class="o">=</span> <span class="mi">4</span>
+<span class="n">SAMPLE_PERIOD_MS</span> <span class="o">=</span> <span class="mi">1000</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">create_sensor</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Create the 1-Wire sensor and return its first discovered ROM address."""</span>
+    <span class="n">sensor</span> <span class="o">=</span> <span class="n">ds18x20</span><span class="o">.</span><span class="n">DS18X20</span><span class="p">(</span><span class="n">onewire</span><span class="o">.</span><span class="n">OneWire</span><span class="p">(</span><span class="n">Pin</span><span class="p">(</span><span class="n">DATA_PIN</span><span class="p">)))</span>
+    <span class="n">devices</span> <span class="o">=</span> <span class="n">sensor</span><span class="o">.</span><span class="n">scan</span><span class="p">()</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">devices</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"No DS18B20 sensor found on GPIO 4"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">sensor</span><span class="p">,</span> <span class="n">devices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">read_temperature</span><span class="p">(</span><span class="n">sensor</span><span class="p">,</span> <span class="n">device</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Request one conversion and return the temperature in degrees Celsius."""</span>
+    <span class="n">sensor</span><span class="o">.</span><span class="n">convert_temp</span><span class="p">()</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="mi">750</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">sensor</span><span class="o">.</span><span class="n">read_temp</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+<span class="w">    </span><span class="sd">"""Print timestamped readings until the board is reset."""</span>
+    <span class="n">sensor</span><span class="p">,</span> <span class="n">device</span> <span class="o">=</span> <span class="n">create_sensor</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"time_ms,temperature_c"</span><span class="p">)</span>
+
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+        <span class="n">started</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">ticks_ms</span><span class="p">()</span>
+        <span class="n">temperature</span> <span class="o">=</span> <span class="n">read_temperature</span><span class="p">(</span><span class="n">sensor</span><span class="p">,</span> <span class="n">device</span><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">started</span><span class="si">}</span><span class="s2">,</span><span class="si">{</span><span class="n">temperature</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">remaining</span> <span class="o">=</span> <span class="n">SAMPLE_PERIOD_MS</span> <span class="o">-</span> <span class="n">time</span><span class="o">.</span><span class="n">ticks_diff</span><span class="p">(</span><span class="n">time</span><span class="o">.</span><span class="n">ticks_ms</span><span class="p">(),</span> <span class="n">started</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">remaining</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">time</span><span class="o">.</span><span class="n">sleep_ms</span><span class="p">(</span><span class="n">remaining</span><span class="p">)</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span>
+</code></pre></div>
+</details>
+<p>The serial stream begins with a header and then reports readings:</p>
+<div class="highlight"><pre><span></span><code>time_ms,temperature_c
+1842,25.1875
+2843,25.1250
+3844,25.1875
+</code></pre></div>
+<p>The DS18B20 conversion takes most of a one-second sampling interval. If the
+requested rate changes, verify that the sensor conversion and serial transfer
+finish before the next sample is due.</p>
+<hr />
+<h2 id="measure-r-from-stable-sensor-data">Measure R from stable sensor data</h2>
+<p>Leave the sensor in a thermally stable environment and allow it to settle.
+Record enough samples to represent normal short-term noise. The example command
+uses 120 calibration readings from a 600-sample run.</p>
+<div class="arithmatex">\[
+R=\operatorname{var}(z_{stable})
+\]</div>
+<p>Use sample variance for a finite hardware dataset:</p>
+<div class="highlight"><pre><span></span><code><span class="n">R</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">var</span><span class="p">(</span><span class="n">stable_measurements</span><span class="p">,</span> <span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div>
+<p>This estimates random short-term noise under the test conditions. It does not
+measure absolute accuracy, constant bias, long-term drift, or noise introduced
+by a different mounting or airflow condition.</p>
+<table>
+<thead>
+<tr>
+<th>Observation</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stable mean and stable variance</td>
+<td>Use the measured variance as the initial <span class="arithmatex">\(R\)</span></td>
+</tr>
+<tr>
+<td>Mean continues drifting</td>
+<td>Wait longer or improve thermal isolation</td>
+</tr>
+<tr>
+<td>Periodic spikes</td>
+<td>Inspect power, wiring, conversion errors, and interference</td>
+</tr>
+<tr>
+<td>Variance changes with conditions</td>
+<td>Characterize each relevant operating condition</td>
+</tr>
+</tbody>
+</table>
+<div class="quiz" data-answer="stable" data-explanation="R should characterize sensor noise while the physical temperature is stable, so real temperature changes are not counted as measurement noise.">
+  <p>Which data should be used to estimate \(R\)?</p>
+  <label><input type="radio" name="sensor-r" value="stable"> Stable-temperature readings</label>
+  <label><input type="radio" name="sensor-r" value="heating"> Readings while rapidly heating the sensor</label>
+  <label><input type="radio" name="sensor-r" value="filtered"> Previously filtered estimates only</label>
+  <button class="quiz-check" type="button">Check answer</button>
+  <p class="quiz-result" aria-live="polite"></p>
+</div>
+
+<hr />
+<h2 id="choose-q-from-the-physical-process">Choose Q from the physical process</h2>
+<p><span class="arithmatex">\(Q\)</span> represents temperature changes that the random-walk model cannot
+predict. A closed room changes slowly. A sensor moved near a heater changes
+quickly.</p>
+<p>If the standard deviation of unpredictable one-second temperature change is
+assumed to be 0.05 °C:</p>
+<div class="arithmatex">\[
+Q=0.05^2=0.0025\text{ °C}^2
+\]</div>
+<p>This value is a model assumption and must be tuned against recorded evidence.
+It does not come from the sensor's noise specification. Consecutive raw reading
+differences contain both process change and measurement noise, so their
+variance should not be copied directly into <span class="arithmatex">\(Q\)</span>.</p>
+<table>
+<thead>
+<tr>
+<th><span class="arithmatex">\(Q\)</span> choice</th>
+<th>Expected behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Too small</td>
+<td>Very smooth estimate that lags real temperature changes</td>
+</tr>
+<tr>
+<td>Appropriate</td>
+<td>Reduces noise while following meaningful changes</td>
+</tr>
+<tr>
+<td>Too large</td>
+<td>Fast estimate that passes more sensor noise</td>
+</tr>
+</tbody>
+</table>
+<div class="quiz" data-answer="q" data-explanation="Q represents uncertainty in the process model, including real changes the random-walk model cannot predict.">
+  <p>Which value should increase when the environment can change rapidly?</p>
+  <label><input type="radio" name="sensor-q" value="p"> \(P_0\)</label>
+  <label><input type="radio" name="sensor-q" value="q"> \(Q\)</label>
+  <label><input type="radio" name="sensor-q" value="r"> \(R\)</label>
+  <button class="quiz-check" type="button">Check answer</button>
+  <p class="quiz-result" aria-live="polite"></p>
+</div>
+
+<hr />
+<h2 id="first-filter-update">First filter update</h2>
+<p>Use these illustrative starting values after the hardware calibration:</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th style="text-align: right;">Example value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(x_0\)</span></td>
+<td style="text-align: right;">24 °C</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(P_0\)</span></td>
+<td style="text-align: right;">1 °C²</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(Q\)</span></td>
+<td style="text-align: right;">0.0025 °C²</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(R\)</span></td>
+<td style="text-align: right;">0.02 °C²</td>
+</tr>
+<tr>
+<td>Sampling interval</td>
+<td style="text-align: right;">1 s</td>
+</tr>
+</tbody>
+</table>
+<p>For the first measurement <span class="arithmatex">\(z=25.2\text{ °C}\)</span>:</p>
+<div class="arithmatex">\[
+x^-=24
+\]</div>
+<div class="arithmatex">\[
+P^-=P+Q=1.0025
+\]</div>
+<div class="arithmatex">\[
+K=\frac{P^-}{P^-+R}=0.98044
+\]</div>
+<div class="arithmatex">\[
+x=x^-+K(z-x^-)=25.1765
+\]</div>
+<div class="arithmatex">\[
+P=(1-K)P^-=0.01961
+\]</div>
+<p>The first gain is high because the initial estimate uncertainty is much larger
+than the measurement uncertainty. Later gains decrease as the filter gains
+confidence.</p>
+<hr />
+<h2 id="run-the-complete-filter">Run the complete filter</h2>
+<p>The desktop program can consume the ESP32 stream or generate deterministic
+readings for hardware-free verification.</p>
+<h3 id="verify-without-hardware">Verify without hardware</h3>
+<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>examples/01-stationary-object/real-temperature-sensor/capture_filter.py<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--simulate<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--samples<span class="w"> </span><span class="m">120</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--calibration-samples<span class="w"> </span><span class="m">30</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--plot<span class="w"> </span>docs/modules/01-stationary-object/images/real-sensor-filter.png
+</code></pre></div>
+<p><img alt="Simulated temperature sensor readings, scalar Kalman estimate, and simulated truth" src="../images/real-sensor-filter.png" /></p>
+<p>The dashed line is available only in simulation because real sensor runs do
+not reveal the true temperature automatically.</p>
+<h3 id="record-real-hardware">Record real hardware</h3>
+<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>examples/01-stationary-object/real-temperature-sensor/capture_filter.py<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--port<span class="w"> </span>/dev/ttyUSB0<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--samples<span class="w"> </span><span class="m">600</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--calibration-samples<span class="w"> </span><span class="m">120</span>
+</code></pre></div>
+<p>Replace <code>/dev/ttyUSB0</code> with the actual device. Keep the sensor stable during
+the calibration window, then introduce a controlled temperature change.</p>
+<details class="example">
+<summary>View the desktop capture and filter program</summary>
+<div class="highlight"><pre><span></span><code><span class="sd">"""Capture and filter DS18B20 readings, with a simulation mode for verification."""</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">argparse</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">csv</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">ScalarKalmanFilter</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Filter one scalar measurement with a random-walk process model."""</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">estimate</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">uncertainty</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">process_noise</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">measurement_noise</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Initialize the state and uncertainty values."""</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">estimate</span> <span class="o">=</span> <span class="n">estimate</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">uncertainty</span> <span class="o">=</span> <span class="n">uncertainty</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">process_noise</span> <span class="o">=</span> <span class="n">process_noise</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">measurement_noise</span> <span class="o">=</span> <span class="n">measurement_noise</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">gain</span> <span class="o">=</span> <span class="mf">0.0</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">step</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">measurement</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Predict and correct the estimate with one measurement."""</span>
+        <span class="n">predicted_uncertainty</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">uncertainty</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">process_noise</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">gain</span> <span class="o">=</span> <span class="n">predicted_uncertainty</span> <span class="o">/</span> <span class="p">(</span><span class="n">predicted_uncertainty</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">measurement_noise</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">estimate</span> <span class="o">+=</span> <span class="bp">self</span><span class="o">.</span><span class="n">gain</span> <span class="o">*</span> <span class="p">(</span><span class="n">measurement</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">estimate</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">uncertainty</span> <span class="o">=</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">gain</span><span class="p">)</span> <span class="o">*</span> <span class="n">predicted_uncertainty</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">estimate</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">simulate_readings</span><span class="p">(</span><span class="n">sample_count</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Generate deterministic readings with a slow temperature change."""</span>
+    <span class="n">random</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+    <span class="n">times</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">sample_count</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">truth</span> <span class="o">=</span> <span class="mf">25.0</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">((</span><span class="n">times</span> <span class="o">-</span> <span class="n">sample_count</span> <span class="o">*</span> <span class="mf">0.35</span><span class="p">)</span> <span class="o">*</span> <span class="mf">0.025</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.5</span><span class="p">)</span>
+    <span class="n">measurements</span> <span class="o">=</span> <span class="n">truth</span> <span class="o">+</span> <span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">0.14</span><span class="p">,</span> <span class="n">sample_count</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">times</span><span class="p">,</span> <span class="n">measurements</span><span class="p">,</span> <span class="n">truth</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">capture_serial</span><span class="p">(</span><span class="n">port</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">baud</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">sample_count</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Read timestamp and temperature rows from an ESP32 serial port."""</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">serial</span>
+
+    <span class="n">times</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">measurements</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">first_timestamp</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="k">with</span> <span class="n">serial</span><span class="o">.</span><span class="n">Serial</span><span class="p">(</span><span class="n">port</span><span class="p">,</span> <span class="n">baud</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span> <span class="k">as</span> <span class="n">connection</span><span class="p">:</span>
+        <span class="n">connection</span><span class="o">.</span><span class="n">reset_input_buffer</span><span class="p">()</span>
+        <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">measurements</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">sample_count</span><span class="p">:</span>
+            <span class="n">line</span> <span class="o">=</span> <span class="n">connection</span><span class="o">.</span><span class="n">readline</span><span class="p">()</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">,</span> <span class="n">errors</span><span class="o">=</span><span class="s2">"replace"</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">line</span> <span class="ow">or</span> <span class="n">line</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"time_ms"</span><span class="p">):</span>
+                <span class="k">continue</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">timestamp_text</span><span class="p">,</span> <span class="n">temperature_text</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">","</span><span class="p">,</span> <span class="n">maxsplit</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+                <span class="n">timestamp</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">timestamp_text</span><span class="p">)</span>
+                <span class="n">temperature</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">temperature_text</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ignored=</span><span class="si">{</span><span class="n">line</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                <span class="k">continue</span>
+
+            <span class="k">if</span> <span class="n">first_timestamp</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">first_timestamp</span> <span class="o">=</span> <span class="n">timestamp</span>
+            <span class="n">times</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">timestamp</span> <span class="o">-</span> <span class="n">first_timestamp</span><span class="p">)</span> <span class="o">/</span> <span class="mf">1000.0</span><span class="p">)</span>
+            <span class="n">measurements</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">temperature</span><span class="p">)</span>
+            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"sample=</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">measurements</span><span class="p">)</span><span class="si">:</span><span class="s2">4d</span><span class="si">}</span><span class="s2"> temperature=</span><span class="si">{</span><span class="n">temperature</span><span class="si">:</span><span class="s2">7.3f</span><span class="si">}</span><span class="s2"> °C"</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">times</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">measurements</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">filter_readings</span><span class="p">(</span>
+    <span class="n">measurements</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">process_noise</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+    <span class="n">measurement_noise</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Filter measurements and return estimates, gains, and variances."""</span>
+    <span class="n">kalman_filter</span> <span class="o">=</span> <span class="n">ScalarKalmanFilter</span><span class="p">(</span>
+        <span class="n">estimate</span><span class="o">=</span><span class="nb">float</span><span class="p">(</span><span class="n">measurements</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span>
+        <span class="n">uncertainty</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span>
+        <span class="n">process_noise</span><span class="o">=</span><span class="n">process_noise</span><span class="p">,</span>
+        <span class="n">measurement_noise</span><span class="o">=</span><span class="n">measurement_noise</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">estimates</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">gains</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="n">variances</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">measurement</span> <span class="ow">in</span> <span class="n">measurements</span><span class="p">:</span>
+        <span class="n">estimates</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">kalman_filter</span><span class="o">.</span><span class="n">step</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">measurement</span><span class="p">)))</span>
+        <span class="n">gains</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">kalman_filter</span><span class="o">.</span><span class="n">gain</span><span class="p">)</span>
+        <span class="n">variances</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">kalman_filter</span><span class="o">.</span><span class="n">uncertainty</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">estimates</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">gains</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">variances</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">save_results</span><span class="p">(</span>
+    <span class="n">output_dir</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span>
+    <span class="n">plot_path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span>
+    <span class="n">times</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">measurements</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">estimates</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">gains</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">variances</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span>
+    <span class="n">truth</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Save filtered rows and a comparison plot."""</span>
+    <span class="n">output_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">csv_path</span> <span class="o">=</span> <span class="n">output_dir</span> <span class="o">/</span> <span class="s2">"temperature_filter.csv"</span>
+    <span class="k">with</span> <span class="n">csv_path</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"w"</span><span class="p">,</span> <span class="n">newline</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span> <span class="k">as</span> <span class="n">output_file</span><span class="p">:</span>
+        <span class="n">writer</span> <span class="o">=</span> <span class="n">csv</span><span class="o">.</span><span class="n">writer</span><span class="p">(</span><span class="n">output_file</span><span class="p">)</span>
+        <span class="n">writer</span><span class="o">.</span><span class="n">writerow</span><span class="p">((</span><span class="s2">"time_s"</span><span class="p">,</span> <span class="s2">"temperature_c"</span><span class="p">,</span> <span class="s2">"estimate_c"</span><span class="p">,</span> <span class="s2">"gain"</span><span class="p">,</span> <span class="s2">"variance_c2"</span><span class="p">))</span>
+        <span class="n">writer</span><span class="o">.</span><span class="n">writerows</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">times</span><span class="p">,</span> <span class="n">measurements</span><span class="p">,</span> <span class="n">estimates</span><span class="p">,</span> <span class="n">gains</span><span class="p">,</span> <span class="n">variances</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+
+    <span class="n">plot_path</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mf">5.5</span><span class="p">))</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="n">times</span><span class="p">,</span> <span class="n">measurements</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.35</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Sensor reading"</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">times</span><span class="p">,</span> <span class="n">estimates</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">2.5</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Kalman estimate"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">truth</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">times</span><span class="p">,</span> <span class="n">truth</span><span class="p">,</span> <span class="s2">"--"</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Simulated truth"</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">"Time [s]"</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">"Temperature [°C]"</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Temperature Sensor Kalman Filter"</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mf">0.25</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">plot_path</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">160</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">csv_path</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">parse_args</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">argparse</span><span class="o">.</span><span class="n">Namespace</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Parse command-line options and validate the sampling request."""</span>
+    <span class="n">parser</span> <span class="o">=</span> <span class="n">argparse</span><span class="o">.</span><span class="n">ArgumentParser</span><span class="p">(</span><span class="n">description</span><span class="o">=</span><span class="vm">__doc__</span><span class="p">)</span>
+    <span class="n">source</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">add_mutually_exclusive_group</span><span class="p">(</span><span class="n">required</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">source</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--port"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Serial port such as /dev/ttyUSB0"</span><span class="p">)</span>
+    <span class="n">source</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--simulate"</span><span class="p">,</span> <span class="n">action</span><span class="o">=</span><span class="s2">"store_true"</span><span class="p">,</span> <span class="n">help</span><span class="o">=</span><span class="s2">"Generate deterministic test readings"</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--baud"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">115200</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--samples"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">120</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--calibration-samples"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--process-noise"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="mf">0.0025</span><span class="p">)</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--output-dir"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">Path</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="s2">"outputs/real-temperature-sensor"</span><span class="p">))</span>
+    <span class="n">parser</span><span class="o">.</span><span class="n">add_argument</span><span class="p">(</span><span class="s2">"--plot"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="n">Path</span><span class="p">)</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="n">parser</span><span class="o">.</span><span class="n">parse_args</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">samples</span> <span class="o">&lt;</span> <span class="mi">3</span><span class="p">:</span>
+        <span class="n">parser</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"--samples must be at least 3"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="mi">2</span> <span class="o">&lt;=</span> <span class="n">args</span><span class="o">.</span><span class="n">calibration_samples</span> <span class="o">&lt;</span> <span class="n">args</span><span class="o">.</span><span class="n">samples</span><span class="p">:</span>
+        <span class="n">parser</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"--calibration-samples must be between 2 and samples - 1"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">process_noise</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">parser</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"--process-noise must be nonnegative"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">args</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Capture or simulate readings, estimate R, filter them, and save evidence."""</span>
+    <span class="n">args</span> <span class="o">=</span> <span class="n">parse_args</span><span class="p">()</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">switch_backend</span><span class="p">(</span><span class="s2">"Agg"</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">simulate</span><span class="p">:</span>
+        <span class="n">times</span><span class="p">,</span> <span class="n">measurements</span><span class="p">,</span> <span class="n">truth</span> <span class="o">=</span> <span class="n">simulate_readings</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">samples</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">times</span><span class="p">,</span> <span class="n">measurements</span> <span class="o">=</span> <span class="n">capture_serial</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">port</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">baud</span><span class="p">,</span> <span class="n">args</span><span class="o">.</span><span class="n">samples</span><span class="p">)</span>
+        <span class="n">truth</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="n">measurement_noise</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">var</span><span class="p">(</span><span class="n">measurements</span><span class="p">[:</span> <span class="n">args</span><span class="o">.</span><span class="n">calibration_samples</span><span class="p">],</span> <span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">measurement_noise</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Calibration variance must be greater than zero"</span><span class="p">)</span>
+    <span class="n">estimates</span><span class="p">,</span> <span class="n">gains</span><span class="p">,</span> <span class="n">variances</span> <span class="o">=</span> <span class="n">filter_readings</span><span class="p">(</span>
+        <span class="n">measurements</span><span class="p">,</span>
+        <span class="n">process_noise</span><span class="o">=</span><span class="n">args</span><span class="o">.</span><span class="n">process_noise</span><span class="p">,</span>
+        <span class="n">measurement_noise</span><span class="o">=</span><span class="n">measurement_noise</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">plot_path</span> <span class="o">=</span> <span class="n">args</span><span class="o">.</span><span class="n">plot</span> <span class="ow">or</span> <span class="n">args</span><span class="o">.</span><span class="n">output_dir</span> <span class="o">/</span> <span class="s2">"temperature_filter.png"</span>
+    <span class="n">csv_path</span> <span class="o">=</span> <span class="n">save_results</span><span class="p">(</span>
+        <span class="n">args</span><span class="o">.</span><span class="n">output_dir</span><span class="p">,</span>
+        <span class="n">plot_path</span><span class="p">,</span>
+        <span class="n">times</span><span class="p">,</span>
+        <span class="n">measurements</span><span class="p">,</span>
+        <span class="n">estimates</span><span class="p">,</span>
+        <span class="n">gains</span><span class="p">,</span>
+        <span class="n">variances</span><span class="p">,</span>
+        <span class="n">truth</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"R=</span><span class="si">{</span><span class="n">measurement_noise</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2"> °C²"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"csv=</span><span class="si">{</span><span class="n">csv_path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"plot=</span><span class="si">{</span><span class="n">plot_path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span>
+</code></pre></div>
+</details>
+<hr />
+<h2 id="validate-with-recorded-evidence">Validate with recorded evidence</h2>
+<p>The program saves raw measurements, filtered estimates, Kalman gain, and
+estimate variance in <code>temperature_filter.csv</code>. Use the same recording to
+compare candidate <span class="arithmatex">\(Q\)</span> values so only one factor changes.</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Evidence</th>
+<th>Failure indication</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stable noise reduction</td>
+<td>Estimate varies less than raw readings</td>
+<td>Estimate is as noisy as the sensor</td>
+</tr>
+<tr>
+<td>Response to real change</td>
+<td>Estimate follows a controlled temperature change</td>
+<td>Excessive delay or no response</td>
+</tr>
+<tr>
+<td>Gain behavior</td>
+<td>Gain settles after initial samples</td>
+<td>Gain is invalid or unexpectedly fixed</td>
+</tr>
+<tr>
+<td>Calibration validity</td>
+<td>Stable window has no real temperature trend</td>
+<td><span class="arithmatex">\(R\)</span> includes process change</td>
+</tr>
+<tr>
+<td>Repetition</td>
+<td>Similar result across repeated trials</td>
+<td>Mounting or environment dominates the result</td>
+</tr>
+</tbody>
+</table>
+<div class="quiz" data-answer="independent" data-explanation="Tuning and validation on separate recordings gives stronger evidence that the chosen values generalize beyond one dataset.">
+  <p>Which validation approach gives the strongest evidence?</p>
+  <label><input type="radio" name="sensor-validation" value="same"> Tune and report only the same recording</label>
+  <label><input type="radio" name="sensor-validation" value="independent"> Tune on one recording and validate on another</label>
+  <label><input type="radio" name="sensor-validation" value="visual"> Choose values only because the plot looks smooth</label>
+  <button class="quiz-check" type="button">Check answer</button>
+  <p class="quiz-result" aria-live="polite"></p>
+</div>
+
+<hr />
+<h2 id="read-sensor-specifications-carefully">Read sensor specifications carefully</h2>
+<p>Translate a specification only when its statistical meaning is clear.</p>
+<table>
+<thead>
+<tr>
+<th>Datasheet specification</th>
+<th>Relationship to <span class="arithmatex">\(R\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Zero-mean RMS noise</td>
+<td>Square it</td>
+</tr>
+<tr>
+<td>Standard deviation</td>
+<td>Square it</td>
+</tr>
+<tr>
+<td>Variance</td>
+<td>Use directly</td>
+</tr>
+<tr>
+<td>White-noise density <span class="arithmatex">\(N\)</span> over bandwidth <span class="arithmatex">\(B\)</span></td>
+<td>Use <span class="arithmatex">\(N^2B\)</span> when the assumptions and effective bandwidth are valid</td>
+</tr>
+<tr>
+<td>Quantization step <span class="arithmatex">\(d\)</span></td>
+<td>Add <span class="arithmatex">\(d^2/12\)</span> when uniform quantization error is a valid model</td>
+</tr>
+<tr>
+<td>Absolute accuracy, offset, or drift</td>
+<td>Do not treat it as random measurement variance</td>
+</tr>
+</tbody>
+</table>
+<p>Verify units, operating mode, oversampling, internal filtering, bandwidth, and
+sample rate against the exact sensor datasheet revision. Internal filtering can
+reduce apparent variance while adding latency and correlation.</p>
+<h3 id="accuracy-and-noise-are-different">Accuracy and noise are different</h3>
+<p>Suppose the real temperature is 25 °C:</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Sensor A</th>
+<th>Sensor B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Measurements</td>
+<td>26, 26.1, 25.9, 26</td>
+<td>24, 26, 24.5, 25.5</td>
+</tr>
+<tr>
+<td>Mean</td>
+<td>26</td>
+<td>25</td>
+</tr>
+<tr>
+<td>Bias</td>
+<td>+1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Population variance</td>
+<td>0.005</td>
+<td>0.625</td>
+</tr>
+</tbody>
+</table>
+<p>Sensor A is precise but biased and needs calibration. Sensor B is unbiased in
+this example but noisy and benefits from filtering. A basic scalar Kalman
+filter cannot discover and remove an unknown constant bias by itself.</p>
+<hr />
+<h2 id="summary">Summary</h2>
+<ul>
+<li><span class="arithmatex">\(R\)</span> comes from sensor noise measured under stable, representative conditions.</li>
+<li><span class="arithmatex">\(Q\)</span> comes from uncertainty in the physical process model and is tuned with recorded evidence.</li>
+<li><span class="arithmatex">\(P_0\)</span> expresses initial confidence, then the filter updates <span class="arithmatex">\(P\)</span> automatically.</li>
+<li>Save raw readings and filter outputs so every tuning decision can be reproduced.</li>
+<li>Validate on an independent recording before deploying the chosen values.</li>
+</ul>
+<p>Return to the <a href="../">Lesson 1 overview</a>, review the
+<a href="../understanding-p-r-q/">P, R, and Q deep dive</a>, or continue to
+<a href="../../02-moving-ball-1d/">Lesson 2</a> to estimate motion.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["content.code.copy"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../../javascripts/quiz.js"></script>
+      
+        <script src="../../../javascripts/variance-demo.js"></script>
+      
+        <script src="../../../javascripts/mermaid.mjs" type="module"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,1698 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Learn Kalman filtering through eight practical tracking problems.">
+      
+      
+      
+      
+        <link rel="prev" href="../">
+      
+      
+        <link rel="next" href="../practical-sensor-design/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Deep dive: P, R, and Q - Kalman Filter from Zero to Hero</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../../stylesheets/quiz.css">
+    
+      <link rel="stylesheet" href="../../../stylesheets/variance-demo.css">
+    
+      <link rel="stylesheet" href="../../../stylesheets/mermaid.css">
+    
+      <link rel="stylesheet" href="../../../stylesheets/course.css">
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#understanding-p-r-and-q" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="Kalman Filter from Zero to Hero" class="md-header__button md-logo" aria-label="Kalman Filter from Zero to Hero" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.96 11.31C10.82 8.1 11.5 6 13 6s2.18 2.1 3.04 5.31C17 14.92 18.1 19 22 19v-2c-2.2 0-3-2.46-4.03-6.2C17.08 7.46 16.15 4 13 4s-4.08 3.46-4.97 6.8C7.03 14.54 6.2 17 4 17V2H2v20h20v-2H4v-1c3.9 0 5-4.08 5.96-7.69"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Kalman Filter from Zero to Hero
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Deep dive: P, R, and Q
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Kalman Filter from Zero to Hero" class="md-nav__button md-logo" aria-label="Kalman Filter from Zero to Hero" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.96 11.31C10.82 8.1 11.5 6 13 6s2.18 2.1 3.04 5.31C17 14.92 18.1 19 22 19v-2c-2.2 0-3-2.46-4.03-6.2C17.08 7.46 16.15 4 13 4s-4.08 3.46-4.97 6.8C7.03 14.54 6.2 17 4 17V2H2v20h20v-2H4v-1c3.9 0 5-4.08 5.96-7.69"/></svg>
+
+    </a>
+    Kalman Filter from Zero to Hero
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../syllabus/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Syllabus
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lesson 1: Stationary object
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Lesson 1: Stationary object
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deep dive: P, R, and Q
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Deep dive: P, R, and Q
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#by-the-end-you-will-be-able-to" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        By the end, you will be able to
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-variance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is variance?
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What is variance?">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-is-standard-deviation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is standard deviation?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#r-measurement-uncertainty" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        R — Measurement uncertainty
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="R — Measurement uncertainty">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#estimate-r-from-sensor-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Estimate R from sensor data
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#p-estimate-uncertainty" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        P — Estimate uncertainty
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#q-process-uncertainty" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Q — Process uncertainty
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-p-r-and-q-work-together" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How P, R, and Q work together
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#practical-experiment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Practical experiment
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#summary-cheat-sheet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Summary cheat sheet
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../practical-sensor-design/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab: Real temperature sensor
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-moving-ball-1d/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Todo: Lesson 2: Moving ball in 1D
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-position-and-velocity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Todo: Lesson 3: Position and velocity
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-ball-2d/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Todo: Lesson 4: Ball in 2D
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../05-missing-measurements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Todo: Lesson 5: Missing measurements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../06-camera-bounding-box/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Todo: Lesson 6: Camera bounding box
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../07-sensor-fusion/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Todo: Lesson 7: Multiple sensors
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../08-extended-kalman-filter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Todo: Lesson 8: Nonlinear motion
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#by-the-end-you-will-be-able-to" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        By the end, you will be able to
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-variance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is variance?
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="What is variance?">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-is-standard-deviation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is standard deviation?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#r-measurement-uncertainty" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        R — Measurement uncertainty
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="R — Measurement uncertainty">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#estimate-r-from-sensor-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Estimate R from sensor data
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#p-estimate-uncertainty" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        P — Estimate uncertainty
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#q-process-uncertainty" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Q — Process uncertainty
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-p-r-and-q-work-together" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How P, R, and Q work together
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#practical-experiment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Practical experiment
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#summary-cheat-sheet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Summary cheat sheet
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="understanding-p-r-and-q">Understanding P, R, and Q</h1>
+<h2 id="by-the-end-you-will-be-able-to">By the end, you will be able to</h2>
+<ul>
+<li>Explain <strong><a href="#what-is-variance">variance</a></strong> as a measure of spread.</li>
+<li>Distinguish <strong><a href="#p-estimate-uncertainty">estimate uncertainty P</a></strong>, <strong><a href="#r-measurement-uncertainty">measurement uncertainty R</a></strong>, and <strong><a href="#q-process-uncertainty">process uncertainty Q</a></strong>.</li>
+<li>Predict <strong><a href="#how-p-r-and-q-work-together">how changing P, R, or Q affects the filter</a></strong>.</li>
+<li>Tune smoothness and responsiveness with a <strong><a href="#practical-experiment">runnable experiment</a></strong>.</li>
+</ul>
+<p>These three variables describe different sources of uncertainty. Keeping them
+separate lets the filter decide whether its model or sensor deserves more
+trust at each step.</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Represents</th>
+<th>Question it answers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(P\)</span></td>
+<td><strong>Estimate uncertainty</strong></td>
+<td>How much confidence does the filter have in its current estimate?</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(R\)</span></td>
+<td><strong>Measurement uncertainty</strong></td>
+<td>How noisy is the sensor?</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(Q\)</span></td>
+<td><strong>Process uncertainty</strong></td>
+<td>How imperfect is the prediction model between samples?</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Animated flow showing P and Q forming predicted uncertainty, R helping determine the Kalman gain, and the corrected P returning to the next cycle" src="../images/prq-loop.svg" /></p>
+<p>The animated paths show where each uncertainty enters. <span class="arithmatex">\(Q\)</span> is added during
+prediction, <span class="arithmatex">\(R\)</span> is used when calculating the gain, and <span class="arithmatex">\(P\)</span> is updated and
+carried into the next cycle.</p>
+<hr />
+<h2 id="what-is-variance">What is variance?</h2>
+<p>Imagine two distance sensors measuring a stationary wall exactly 10 meters
+away.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Sample</th>
+<th style="text-align: right;">Sensor A (m)</th>
+<th style="text-align: right;">Sensor B (m)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">9.8</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">10.2</td>
+<td style="text-align: right;">12</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">10.0</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">9.9</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">10.1</td>
+<td style="text-align: right;">13</td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong>Average</strong></td>
+<td style="text-align: right;"><strong>10</strong></td>
+<td style="text-align: right;"><strong>10</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Both sensors have the same average, but Sensor A is more consistent.</p>
+<p><img alt="Animated comparison of tightly clustered Sensor A measurements and widely spread Sensor B measurements" src="../images/variance-comparison.svg" /></p>
+<p>Variance measures how far values spread around their average:</p>
+<div class="arithmatex">\[
+\sigma^2=\frac{1}{N}\sum_{i=1}^{N}(z_i-\bar z)^2
+\]</div>
+<table>
+<thead>
+<tr>
+<th>Argument</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(N\)</span></td>
+<td>Number of measurements</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(z_i\)</span></td>
+<td>Measurement at sample <span class="arithmatex">\(i\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\bar z\)</span></td>
+<td>Average measurement</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(z_i-\bar z\)</span></td>
+<td>Measurement error relative to the average</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\sigma^2\)</span></td>
+<td>Population variance</td>
+</tr>
+</tbody>
+</table>
+<p>For Sensor B, the squared errors are:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Measurement</th>
+<th style="text-align: right;">Error from average</th>
+<th style="text-align: right;">Squared error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">−2</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">−3</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr>
+<td style="text-align: right;"><strong>Total</strong></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"><strong>26</strong></td>
+</tr>
+</tbody>
+</table>
+<div class="arithmatex">\[
+\sigma^2=\frac{26}{5}=5.2\text{ m}^2
+\]</div>
+<p>Standard deviation is the square root of variance:</p>
+<div class="arithmatex">\[
+\sigma=\sqrt{5.2}=2.28\text{ m}
+\]</div>
+<h3 id="what-is-standard-deviation">What is standard deviation?</h3>
+<p>Standard deviation <span class="arithmatex">\(\sigma\)</span> describes the typical distance between a value
+and the average. It is easier to interpret than variance because it uses the
+same unit as the original measurement. Distance variance is measured in m²,
+while distance standard deviation is measured in meters.</p>
+<p>For a normal distribution, about 68% of values fall between
+<span class="arithmatex">\(\mu-\sigma\)</span> and <span class="arithmatex">\(\mu+\sigma\)</span>. Move the slider or start the animation to
+see how a larger <span class="arithmatex">\(\sigma\)</span> spreads the curve and increases variance.</p>
+<div class="variance-demo" data-variance-demo>
+  <div class="variance-demo__controls">
+    <p class="variance-demo__formula">Variance = σ²</p>
+    <p class="variance-demo__result" aria-live="polite">
+      σ = <span data-sigma-output>1.4</span> m,
+      variance = <span data-variance-output>1.96</span> m²
+    </p>
+    <label class="variance-demo__control-label" for="standard-deviation-slider">
+      <span>Standard deviation σ</span>
+      <span><span data-sigma-output>1.4</span> m</span>
+    </label>
+    <input
+      class="variance-demo__slider"
+      id="standard-deviation-slider"
+      data-variance-slider
+      type="range"
+      min="0.5"
+      max="2.8"
+      step="0.1"
+      value="1.4"
+    >
+    <button class="variance-demo__toggle" data-variance-toggle type="button" aria-pressed="false">
+      Animate σ
+    </button>
+  </div>
+  <div class="variance-demo__chart">
+    <svg viewBox="0 0 600 300" role="img" aria-label="Normal distribution with the region within one standard deviation shaded">
+      <line class="variance-demo__axis" x1="54" y1="235" x2="546" y2="235"></line>
+      <line class="variance-demo__guide" x1="300" y1="42" x2="300" y2="235"></line>
+      <path class="variance-demo__area" data-standard-area></path>
+      <path class="variance-demo__curve" data-normal-curve></path>
+      <line class="variance-demo__bound" data-low-bound y1="78" y2="235"></line>
+      <line class="variance-demo__bound" data-high-bound y1="78" y2="235"></line>
+      <line class="variance-demo__mean" x1="300" y1="52" x2="300" y2="235"></line>
+      <text class="variance-demo__label" data-low-label y="260" text-anchor="middle">−σ</text>
+      <text class="variance-demo__label" x="300" y="282" text-anchor="middle">mean μ</text>
+      <text class="variance-demo__label" data-high-label y="260" text-anchor="middle">+σ</text>
+      <text class="variance-demo__axis-label" x="16" y="150" text-anchor="middle" transform="rotate(-90 16 150)">Relative density</text>
+    </svg>
+    <p class="variance-demo__caption">The shaded region contains about 68% of a normal distribution.</p>
+  </div>
+</div>
+
+<p>Standard deviation is not a guaranteed maximum error. Values can fall farther
+than one standard deviation from the average.</p>
+<table>
+<thead>
+<tr>
+<th>Sensor</th>
+<th style="text-align: right;">Variance</th>
+<th style="text-align: right;">Standard deviation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td style="text-align: right;">0.02 m²</td>
+<td style="text-align: right;">0.14 m</td>
+</tr>
+<tr>
+<td>B</td>
+<td style="text-align: right;">5.20 m²</td>
+<td style="text-align: right;">2.28 m</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Precision and accuracy</p>
+<p>Small variance means the readings are precise. It does not prove that they
+are accurate because every reading could share the same bias.</p>
+</div>
+<div class="quiz" data-answer="a" data-explanation="Sensor A has the tighter cluster, so its measurements have smaller variance.">
+  <p>Which sensor has smaller measurement variance?</p>
+  <label><input type="radio" name="prq-variance" value="a"> Sensor A</label>
+  <label><input type="radio" name="prq-variance" value="b"> Sensor B</label>
+  <label><input type="radio" name="prq-variance" value="same"> They have the same variance because their averages match</label>
+  <button class="quiz-check" type="button">Check answer</button>
+  <p class="quiz-result" aria-live="polite"></p>
+</div>
+
+<hr />
+<h2 id="r-measurement-uncertainty">R — Measurement uncertainty</h2>
+<p><span class="arithmatex">\(R\)</span> describes random noise in the sensor measurement. A barometer can report
+slightly different altitudes even while a drone remains still.</p>
+<h3 id="estimate-r-from-sensor-data">Estimate R from sensor data</h3>
+<ol>
+<li>Keep the sensor and measured object stationary.</li>
+<li>Collect many measurements under representative conditions.</li>
+<li>Calculate the sample variance.</li>
+<li>Use that result as an initial <span class="arithmatex">\(R\)</span> value.</li>
+</ol>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">measurements</span> <span class="o">=</span> <span class="p">[</span><span class="mi">8</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">13</span><span class="p">]</span>
+<span class="n">R</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">var</span><span class="p">(</span><span class="n">measurements</span><span class="p">,</span> <span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"R = </span><span class="si">{</span><span class="n">R</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th><span class="arithmatex">\(R\)</span></th>
+<th>Filter behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Small</td>
+<td>Trust the sensor more</td>
+</tr>
+<tr>
+<td>Large</td>
+<td>Trust the prediction more</td>
+</tr>
+<tr>
+<td>Very large</td>
+<td>Almost ignore the sensor</td>
+</tr>
+<tr>
+<td>Zero</td>
+<td>Treat the measurement as ideally perfect</td>
+</tr>
+</tbody>
+</table>
+<p><span class="arithmatex">\(R\)</span> is normally configured before the filter runs. Advanced filters can
+adapt it when sensor quality changes.</p>
+<div class="quiz" data-answer="prediction" data-explanation="Large R tells the filter that the measurement is noisy, so the prediction receives more weight.">
+  <p>What receives more trust when \(R\) becomes large?</p>
+  <label><input type="radio" name="prq-r" value="sensor"> The sensor</label>
+  <label><input type="radio" name="prq-r" value="prediction"> The prediction</label>
+  <label><input type="radio" name="prq-r" value="neither"> Neither source</label>
+  <button class="quiz-check" type="button">Check answer</button>
+  <p class="quiz-result" aria-live="polite"></p>
+</div>
+
+<hr />
+<h2 id="p-estimate-uncertainty">P — Estimate uncertainty</h2>
+<p><span class="arithmatex">\(P\)</span> represents uncertainty in the filter's own estimate. Two filters can
+both estimate 10 m while having very different confidence in that value.</p>
+<div class="arithmatex">\[
+P=\sigma_{estimate}^2
+\]</div>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Estimate</th>
+<th style="text-align: right;">Standard deviation</th>
+<th style="text-align: right;"><span class="arithmatex">\(P\)</span></th>
+<th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">10 m</td>
+<td style="text-align: right;">0.1 m</td>
+<td style="text-align: right;">0.01 m²</td>
+<td>Very confident</td>
+</tr>
+<tr>
+<td style="text-align: right;">10 m</td>
+<td style="text-align: right;">1 m</td>
+<td style="text-align: right;">1 m²</td>
+<td>Moderately confident</td>
+</tr>
+<tr>
+<td style="text-align: right;">10 m</td>
+<td style="text-align: right;">2 m</td>
+<td style="text-align: right;">4 m²</td>
+<td>Uncertain</td>
+</tr>
+<tr>
+<td style="text-align: right;">10 m</td>
+<td style="text-align: right;">5 m</td>
+<td style="text-align: right;">25 m²</td>
+<td>Very uncertain</td>
+</tr>
+</tbody>
+</table>
+<p>Initialize <span class="arithmatex">\(P\)</span> from what is known about the starting state:</p>
+<div class="highlight"><pre><span></span><code><span class="n">x</span> <span class="o">=</span> <span class="mf">10.0</span>
+<span class="n">P</span> <span class="o">=</span> <span class="mf">100.0</span>  <span class="c1"># Standard deviation is 10 m, so initial confidence is low.</span>
+</code></pre></div>
+<p>After initialization, the filter manages <span class="arithmatex">\(P\)</span>. Prediction adds process
+uncertainty, and correction removes uncertainty after receiving information:</p>
+<div class="arithmatex">\[
+P_{pred}=P+Q
+\]</div>
+<div class="arithmatex">\[
+P_{new}=(1-K)P_{pred}
+\]</div>
+<p>With nonzero <span class="arithmatex">\(Q\)</span>, repeated measurements usually lead to a nonzero steady
+uncertainty instead of driving <span class="arithmatex">\(P\)</span> all the way to zero.</p>
+<div class="quiz" data-answer="large" data-explanation="Large P means the filter has low confidence in its current estimate.">
+  <p>Which value represents an uncertain estimate?</p>
+  <label><input type="radio" name="prq-p" value="small"> Small \(P\)</label>
+  <label><input type="radio" name="prq-p" value="large"> Large \(P\)</label>
+  <label><input type="radio" name="prq-p" value="zero-r"> Zero \(R\)</label>
+  <button class="quiz-check" type="button">Check answer</button>
+  <p class="quiz-result" aria-live="polite"></p>
+</div>
+
+<hr />
+<h2 id="q-process-uncertainty">Q — Process uncertainty</h2>
+<p><span class="arithmatex">\(Q\)</span> describes uncertainty introduced by imperfections in the prediction
+model. Imagine predicting a robot that should move at a constant 2 m/s:</p>
+<div class="arithmatex">\[
+x_{new}=x+v\Delta t
+\]</div>
+<table>
+<thead>
+<tr>
+<th>Time</th>
+<th style="text-align: right;">0 s</th>
+<th style="text-align: right;">1 s</th>
+<th style="text-align: right;">2 s</th>
+<th style="text-align: right;">3 s</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prediction</td>
+<td style="text-align: right;">0 m</td>
+<td style="text-align: right;">2 m</td>
+<td style="text-align: right;">4 m</td>
+<td style="text-align: right;">6 m</td>
+</tr>
+<tr>
+<td>Reality</td>
+<td style="text-align: right;">0 m</td>
+<td style="text-align: right;">1.8 m</td>
+<td style="text-align: right;">4.3 m</td>
+<td style="text-align: right;">5.6 m</td>
+</tr>
+</tbody>
+</table>
+<p>Friction, wind, slopes, and motor disturbances make real motion differ from
+the model. <span class="arithmatex">\(Q\)</span> represents the variance of those unpredictable process
+disturbances per prediction step.</p>
+<p>Suppose <span class="arithmatex">\(P=2\text{ m}^2\)</span>:</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th style="text-align: right;"><span class="arithmatex">\(Q\)</span></th>
+<th style="text-align: right;">Predicted uncertainty <span class="arithmatex">\(P+Q\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Reliable</td>
+<td style="text-align: right;">0.1 m²</td>
+<td style="text-align: right;">2.1 m²</td>
+</tr>
+<tr>
+<td>Unreliable</td>
+<td style="text-align: right;">5 m²</td>
+<td style="text-align: right;">7 m²</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Physical system</th>
+<th>Relative <span class="arithmatex">\(Q\)</span></th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Stationary wall</td>
+<td>Very small</td>
+<td>Position should not change</td>
+</tr>
+<tr>
+<td>Train at constant speed</td>
+<td>Small</td>
+<td>Motion is predictable</td>
+</tr>
+<tr>
+<td>Moving ground robot</td>
+<td>Medium</td>
+<td>Velocity changes</td>
+</tr>
+<tr>
+<td>Hovering drone</td>
+<td>Medium</td>
+<td>Wind introduces disturbances</td>
+</tr>
+<tr>
+<td>Maneuvering drone</td>
+<td>Large</td>
+<td>Motion changes quickly</td>
+</tr>
+</tbody>
+</table>
+<p>These are qualitative examples. <span class="arithmatex">\(Q\)</span> depends on the model, units, sampling
+interval, physical knowledge, and experimental evidence.</p>
+<hr />
+<h2 id="how-p-r-and-q-work-together">How P, R, and Q work together</h2>
+<p>For a scalar direct measurement:</p>
+<div class="arithmatex">\[
+K=\frac{P_{pred}}{P_{pred}+R}
+\]</div>
+<table>
+<thead>
+<tr>
+<th>Parameter change</th>
+<th>Effect on <span class="arithmatex">\(K\)</span></th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Increase <span class="arithmatex">\(P\)</span></td>
+<td>Increases</td>
+<td>Trust the sensor more</td>
+</tr>
+<tr>
+<td>Increase <span class="arithmatex">\(R\)</span></td>
+<td>Decreases</td>
+<td>Trust the prediction more</td>
+</tr>
+<tr>
+<td>Increase <span class="arithmatex">\(Q\)</span></td>
+<td>Increases through <span class="arithmatex">\(P_{pred}\)</span></td>
+<td>Respond faster to measurements</td>
+</tr>
+<tr>
+<td>Decrease <span class="arithmatex">\(Q\)</span></td>
+<td>Decreases through <span class="arithmatex">\(P_{pred}\)</span></td>
+<td>Produce a smoother estimate</td>
+</tr>
+</tbody>
+</table>
+<p>The trade-off is between <strong>smoothness</strong> and <strong>responsiveness</strong>. A filter that
+assumes a stable process can reject more sensor noise. A filter that expects
+rapid changes reacts sooner when the real state moves.</p>
+<div class="quiz" data-answer="high-q" data-explanation="Larger Q raises predicted uncertainty and the gain, which makes the filter respond faster to measurements.">
+  <p>Which setting responds fastest to a sudden real change?</p>
+  <label><input type="radio" name="prq-q" value="low-q"> Very small \(Q\)</label>
+  <label><input type="radio" name="prq-q" value="high-q"> Larger \(Q\)</label>
+  <label><input type="radio" name="prq-q" value="high-r"> Very large \(R\)</label>
+  <button class="quiz-check" type="button">Check answer</button>
+  <p class="quiz-result" aria-live="polite"></p>
+</div>
+
+<hr />
+<h2 id="practical-experiment">Practical experiment</h2>
+<p>The experiment simulates an altitude step from 10 m to 15 m. Three filters
+receive the same noisy measurements and differ only in <span class="arithmatex">\(Q\)</span>.</p>
+<table>
+<thead>
+<tr>
+<th>Filter</th>
+<th style="text-align: right;"><span class="arithmatex">\(Q\)</span></th>
+<th style="text-align: right;"><span class="arithmatex">\(R\)</span></th>
+<th>Expected behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td style="text-align: right;">0.01</td>
+<td style="text-align: right;">4</td>
+<td>Smooth but slow</td>
+</tr>
+<tr>
+<td>B</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">4</td>
+<td>Balanced</td>
+</tr>
+<tr>
+<td>C</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">4</td>
+<td>Fast but noisy</td>
+</tr>
+</tbody>
+</table>
+<p>Run it from the repository root:</p>
+<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>examples/01-stationary-object/prq-experiment/prq_experiment.py
+</code></pre></div>
+<p><img alt="Three Kalman filters showing the smoothness and responsiveness trade-off as Q changes" src="../images/prq-tradeoff.png" /></p>
+<p>The low-<span class="arithmatex">\(Q\)</span> line changes slowly after the real altitude step. The high-<span class="arithmatex">\(Q\)</span>
+line reacts quickly but follows more measurement noise.</p>
+<details class="example">
+<summary>View the runnable experiment</summary>
+<div class="highlight"><pre><span></span><code><span class="sd">"""Compare how process uncertainty changes scalar Kalman-filter response."""</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+
+<span class="n">PLOT_PATH</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span>
+    <span class="o">/</span> <span class="s2">"docs/modules/01-stationary-object/images/prq-tradeoff.png"</span>
+<span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">kalman_filter</span><span class="p">(</span><span class="n">measurements</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">,</span> <span class="n">process_noise</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">measurement_noise</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Filter scalar measurements with fixed process and measurement noise."""</span>
+    <span class="n">estimate</span> <span class="o">=</span> <span class="mf">10.0</span>
+    <span class="n">uncertainty</span> <span class="o">=</span> <span class="mf">1.0</span>
+    <span class="n">estimates</span> <span class="o">=</span> <span class="p">[]</span>
+
+    <span class="k">for</span> <span class="n">measurement</span> <span class="ow">in</span> <span class="n">measurements</span><span class="p">:</span>
+        <span class="n">uncertainty</span> <span class="o">+=</span> <span class="n">process_noise</span>
+        <span class="n">gain</span> <span class="o">=</span> <span class="n">uncertainty</span> <span class="o">/</span> <span class="p">(</span><span class="n">uncertainty</span> <span class="o">+</span> <span class="n">measurement_noise</span><span class="p">)</span>
+        <span class="n">estimate</span> <span class="o">+=</span> <span class="n">gain</span> <span class="o">*</span> <span class="p">(</span><span class="n">measurement</span> <span class="o">-</span> <span class="n">estimate</span><span class="p">)</span>
+        <span class="n">uncertainty</span> <span class="o">*=</span> <span class="mf">1.0</span> <span class="o">-</span> <span class="n">gain</span>
+        <span class="n">estimates</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">estimate</span><span class="p">)</span>
+
+    <span class="k">return</span> <span class="n">estimates</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Generate identical measurements and compare three process-noise values."""</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">switch_backend</span><span class="p">(</span><span class="s2">"Agg"</span><span class="p">)</span>
+    <span class="n">random</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">42</span><span class="p">)</span>
+    <span class="n">truth</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">((</span><span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mf">15.0</span><span class="p">)))</span>
+    <span class="n">measurements</span> <span class="o">=</span> <span class="n">truth</span> <span class="o">+</span> <span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">truth</span><span class="p">))</span>
+
+    <span class="n">plt</span><span class="o">.</span><span class="n">figure</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mf">5.5</span><span class="p">))</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">truth</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"black"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Real altitude"</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">measurements</span><span class="p">)),</span> <span class="n">measurements</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.28</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"gray"</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">"Sensor"</span><span class="p">)</span>
+
+    <span class="k">for</span> <span class="n">process_noise</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mf">10.0</span><span class="p">):</span>
+        <span class="n">estimates</span> <span class="o">=</span> <span class="n">kalman_filter</span><span class="p">(</span><span class="n">measurements</span><span class="p">,</span> <span class="n">process_noise</span><span class="p">,</span> <span class="n">measurement_noise</span><span class="o">=</span><span class="mf">4.0</span><span class="p">)</span>
+        <span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">estimates</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Q=</span><span class="si">{</span><span class="n">process_noise</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">"Sample"</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">"Altitude [m]"</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Smoothness and Responsiveness as Q Changes"</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">alpha</span><span class="o">=</span><span class="mf">0.25</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">tight_layout</span><span class="p">()</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">savefig</span><span class="p">(</span><span class="n">PLOT_PATH</span><span class="p">,</span> <span class="n">dpi</span><span class="o">=</span><span class="mi">160</span><span class="p">)</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"plot=</span><span class="si">{</span><span class="n">PLOT_PATH</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span>
+</code></pre></div>
+</details>
+<hr />
+<h2 id="summary-cheat-sheet">Summary cheat sheet</h2>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th><span class="arithmatex">\(P\)</span></th>
+<th><span class="arithmatex">\(R\)</span></th>
+<th><span class="arithmatex">\(Q\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Describes</td>
+<td>Estimate</td>
+<td>Sensor</td>
+<td>Process model</td>
+</tr>
+<tr>
+<td>Small value</td>
+<td>Confident estimate</td>
+<td>Precise sensor</td>
+<td>Reliable model</td>
+</tr>
+<tr>
+<td>Large value</td>
+<td>Uncertain estimate</td>
+<td>Noisy sensor</td>
+<td>Unreliable model</td>
+</tr>
+<tr>
+<td>Selected initially</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Updated by the basic filter</td>
+<td>Yes</td>
+<td>No</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Scalar position units</td>
+<td>m²</td>
+<td>m²</td>
+<td>m² per step</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Remember</p>
+<p><span class="arithmatex">\(R\)</span> is uncertainty from the sensor. <span class="arithmatex">\(Q\)</span> is uncertainty from the
+process model. <span class="arithmatex">\(P\)</span> is uncertainty accumulated and managed by the filter.</p>
+</div>
+<p>When the filter moves from a scalar state to position and velocity, <span class="arithmatex">\(P\)</span> and
+<span class="arithmatex">\(Q\)</span> become covariance matrices. <span class="arithmatex">\(R\)</span> also becomes a covariance matrix when
+the sensor measures several variables.</p>
+<p>Return to the <a href="../">Lesson 1 overview</a>, or continue to
+<a href="../../02-moving-ball-1d/">Lesson 2</a> to add motion prediction.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["content.code.copy"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../../javascripts/quiz.js"></script>
+      
+        <script src="../../../javascripts/variance-demo.js"></script>
+      
+        <script src="../../../javascripts/mermaid.mjs" type="module"></script>
+      
+        <script src="../../../javascripts/mathjax.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>
